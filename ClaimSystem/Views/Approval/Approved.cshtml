@@ -1,0 +1,60 @@
+﻿@model IEnumerable<ClaimSystem.Models.Claim>
+@{
+    ViewData["Title"] = "Approved Claims";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-check-circle"></i> Approved Claims</h2>
+            <p class="lead">View all approved claims ready for HR processing.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No approved claims found.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-success">
+                            <tr>
+                                <th>Reference</th>
+                                <th>Lecturer</th>
+                                <th>Month</th>
+                                <th>Hours</th>
+                                <th>Amount</th>
+                                <th>Approved By</th>
+                                <th>Approved Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in Model)
+                            {
+                                <tr>
+                                    <td>@claim.ClaimReference</td>
+                                    <td>@claim.Lecturer.FullName</td>
+                                    <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>R @claim.TotalAmount</td>
+                                    <td>@claim.ApprovedBy</td>
+                                    <td>@claim.ApprovedDate?.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <span class="badge bg-success">@claim.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

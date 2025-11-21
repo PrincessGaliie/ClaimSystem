@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Generate Reports";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-bar"></i> Generate Reports</h2>
+            <p class="lead">Automated reporting for claims and payments.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-csv"></i> Monthly Claims Report
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate a comprehensive monthly report of all claims.</p>
+
+                    <form asp-action="GenerateMonthlyReport" method="get">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Month</label>
+                                    <select name="month" class="form-select" required>
+                                        <option value="">Select Month</option>
+                                        <option value="1">January</option>
+                                        <option value="2">February</option>
+                                        <option value="3">March</option>
+                                        <option value="4">April</option>
+                                        <option value="5">May</option>
+                                        <option value="6">June</option>
+                                        <option value="7">July</option>
+                                        <option value="8">August</option>
+                                        <option value="9">September</option>
+                                        <option value="10">October</option>
+                                        <option value="11">November</option>
+                                        <option value="12">December</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Year</label>
+                                    <input type="number" name="year" class="form-control"
+                                           value="@DateTime.Now.Year" min="2020" max="2030" required />
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-download"></i> Generate Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie"></i> Quick Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <i class="fas fa-file-invoice text-primary"></i>
+                            <strong>Current Month:</strong> @DateTime.Now.ToString("MMMM yyyy")
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-clock text-warning"></i>
+                            <strong>Report Automation:</strong> CSV format ready for Excel
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-robot text-success"></i>
+                            <strong>Features:</strong> Automated grouping, totals, and summaries
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "Approver Dashboard";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2>Approver Dashboard</h2>
+            <p>Welcome, Coordinator/Manager!</p>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Approvals: @ViewBag.PendingApprovals</h5>
+                    <p class="card-text">You have @ViewBag.PendingApprovals claims waiting for your approval.</p>
+                    <a href="@Url.Action("Index", "Approval")" class="btn btn-primary">Review Pending Claims</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

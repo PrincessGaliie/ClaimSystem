@@ -1,0 +1,293 @@
+﻿@{
+    ViewData["Title"] = "Lecturer Dashboard";
+    var stats = ViewBag.Stats;
+    var recentClaims = ViewBag.RecentClaims as List<ClaimSystem.Models.Claim> ?? new List<ClaimSystem.Models.Claim>();
+    var monthlyTrends = ViewBag.MonthlyTrends;
+    var lecturer = ViewBag.Lecturer;
+    var hasClaims = ViewBag.HasClaims;
+}
+
+<div class="container">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">Welcome back, @lecturer.FullName! 👋</h2>
+                            <p class="mb-0">Here's your claim activity and earnings overview</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="h4 mb-0">R @stats.TotalEarned</div>
+                            <small>Total Earned</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Total Claims</h5>
+                            <span class="h2 font-weight-bold mb-0">@stats.TotalClaims</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3 mb-0 text-sm">
+                        <span class="text-success mr-2">@stats.ThisMonthClaims this month</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Pending</h5>
+                            <span class="h2 font-weight-bold mb-0">@stats.PendingClaims</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="icon icon-shape bg-gradient-warning text-white rounded-circle shadow">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3 mb-0 text-sm">
+                        <span class="text-warning mr-2">R @stats.PendingAmount pending</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Approved</h5>
+                            <span class="h2 font-weight-bold mb-0">@stats.ApprovedClaims</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="icon icon-shape bg-gradient-success text-white rounded-circle shadow">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3 mb-0 text-sm">
+                        <span class="text-success mr-2">Ready for payment</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Hourly Rate</h5>
+                            <span class="h2 font-weight-bold mb-0">R @lecturer.HourlyRate</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="icon icon-shape bg-gradient-primary text-white rounded-circle shadow">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3 mb-0 text-sm">
+                        <span class="text-info mr-2">Your current rate</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Recent Claims & Quick Actions -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h5 class="card-title mb-0">Recent Claims Activity</h5>
+                        </div>
+                        <div class="col-4 text-end">
+                            <a href="@Url.Action("Index", "Claims")" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (hasClaims)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Month</th>
+                                        <th>Hours</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Submitted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var claim in recentClaims)
+                                    {
+                                        <tr class="clickable-row" onclick="location.href='@Url.Action("Details", "Claims", new { id = claim.Id })'" style="cursor: pointer;">
+                                            <td>
+                                                <strong>@claim.ClaimReference</strong>
+                                                @if (claim.DocumentPaths != null)
+                                                {
+                                                    <br>
+                                        
+                                                    <small class="text-success"><i class="fas fa-paperclip"></i> Has documents</small>
+                                                }
+                                            </td>
+                                            <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                            <td>@claim.HoursWorked</td>
+                                            <td><strong>R @claim.TotalAmount</strong></td>
+                                            <td>
+                                                @{
+                                                    var badgeClass = claim.Status switch
+                                                    {
+                                                        "Approved" or "Paid" => "bg-success",
+                                                        "Rejected" => "bg-danger",
+                                                        "Coordinator Approved" => "bg-info",
+                                                        _ => "bg-warning"
+                                                    };
+                                                    var statusText = claim.Status switch
+                                                    {
+                                                        "Coordinator Approved" => "Coord Approved",
+                                                        _ => claim.Status
+                                                    };
+                                                }
+                                                <span class="badge @badgeClass">@statusText</span>
+                                            </td>
+                                            <td>@claim.SubmittedDate.ToString("dd MMM")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Empty State - No Claims -->
+                        <div class="text-center py-5">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-file-invoice-dollar fa-4x text-muted"></i>
+                            </div>
+                            <h4 class="mt-3">No claims yet</h4>
+                            <p class="text-muted">Submit your first claim to get started with the system.</p>
+                            <a href="@Url.Action("Create", "Claims")" class="btn btn-primary btn-lg mt-3">
+                                <i class="fas fa-plus-circle"></i> Submit Your First Claim
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar - Quick Actions & Trends -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Create", "Claims")" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus-circle"></i> Submit New Claim
+                        </a>
+                        <a href="@Url.Action("Index", "Claims")" class="btn btn-outline-primary">
+                            <i class="fas fa-list"></i> View All Claims
+                        </a>
+                        @if (stats.PendingClaims > 0)
+                        {
+                            <a href="@Url.Action("Index", "Claims")" class="btn btn-outline-warning">
+                                <i class="fas fa-clock"></i> View Pending (@stats.PendingClaims)
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Trends -->
+            @if (monthlyTrends.Count > 0)
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">6-Month Trend</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var trend in monthlyTrends)
+                        {
+                            <div class="row align-items-center mb-2">
+                                <div class="col-6">
+                                    <small class="text-muted">@trend.Month</small>
+                                </div>
+                                <div class="col-3 text-end">
+                                    <small class="text-info">@trend.Claims claims</small>
+                                </div>
+                                <div class="col-3 text-end">
+                                    <small class="text-success">R@(trend.Amount)</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Help Card -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <i class="fas fa-question-circle fa-2x text-primary mb-3"></i>
+                    <h6>Need Help?</h6>
+                    <p class="small text-muted">Contact HR for claim-related questions</p>
+                    <a href="mailto:hr@university.com" class="btn btn-sm btn-outline-primary">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-stats .card-body {
+        padding: 1rem 1.5rem;
+    }
+
+    .icon-shape {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+    }
+
+    .clickable-row:hover {
+        background-color: #f8f9fa;
+        transform: translateY(-1px);
+        transition: all 0.2s;
+    }
+
+    .empty-state-icon {
+        opacity: 0.5;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
+    }
+</style>

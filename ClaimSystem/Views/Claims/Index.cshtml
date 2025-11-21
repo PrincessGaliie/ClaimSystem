@@ -1,0 +1,216 @@
+﻿@model IEnumerable<ClaimSystem.Models.Claim>
+@{
+    ViewData["Title"] = "My Claims";
+}
+
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1"><i class="fas fa-file-invoice-dollar"></i> My Claims</h2>
+                            <p class="mb-0">Track all your submitted claims and their status</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="@Url.Action("Create")" class="btn btn-success btn-lg">
+                                <i class="fas fa-plus-circle"></i> New Claim
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Quick Stats -->
+    @{
+        var stats = new
+        {
+            Total = Model.Count(),
+            Pending = Model.Count(c => c.Status == "Submitted"),
+            Approved = Model.Count(c => c.Status == "Approved" || c.Status == "Paid"),
+            Rejected = Model.Count(c => c.Status == "Rejected"),
+            TotalAmount = Model.Sum(c => c.TotalAmount)
+        };
+    }
+
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Total Claims</h5>
+                            <span class="h2 font-weight-bold text-primary">@stats.Total</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-alt fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Pending</h5>
+                            <span class="h2 font-weight-bold text-warning">@stats.Pending</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Approved</h5>
+                            <span class="h2 font-weight-bold text-success">@stats.Approved</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <h5 class="card-title text-uppercase text-muted mb-0">Total Value</h5>
+                            <span class="h2 font-weight-bold text-info">R @stats.TotalAmount</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claims Table -->
+    <div class="card">
+        <div class="card-header">
+            <div class="row align-items-center">
+                <div class="col-8">
+                    <h5 class="card-title mb-0">Claim History</h5>
+                </div>
+                <div class="col-4 text-end">
+                    <a href="@Url.Action("DebugClaims")" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-bug"></i> Debug
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <div class="empty-state-icon mb-4">
+                        <i class="fas fa-file-invoice-dollar fa-4x text-muted"></i>
+                    </div>
+                    <h4 class="mt-3">No claims submitted yet</h4>
+                    <p class="text-muted mb-4">Get started by submitting your first monthly claim.</p>
+                    <a href="@Url.Action("Create")" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle"></i> Submit Your First Claim
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Reference</th>
+                                <th>Month</th>
+                                <th>Hours</th>
+                                <th>Rate</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@claim.ClaimReference</strong>
+                                        @if (claim.DocumentPaths != null)
+                                        {
+                                            <br>
+                                
+                                            <small class="text-success"><i class="fas fa-paperclip"></i> Document</small>
+                                        }
+                                    </td>
+                                    <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>R @claim.HourlyRate</td>
+                                    <td><strong>R @claim.TotalAmount</strong></td>
+                                    <td>
+                                        @{
+                                            var badgeClass = claim.Status switch
+                                            {
+                                                "Approved" or "Paid" => "bg-success",
+                                                "Rejected" => "bg-danger",
+                                                "Coordinator Approved" => "bg-info",
+                                                _ => "bg-warning"
+                                            };
+                                            var statusText = claim.Status switch
+                                            {
+                                                "Coordinator Approved" => "Coord Approved",
+                                                _ => claim.Status
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@statusText</span>
+                                        @if (claim.Status == "Rejected" && !string.IsNullOrEmpty(claim.RejectionReason))
+                                        {
+                                            <br>
+                                
+                                            <small class="text-muted">@claim.RejectionReason</small>
+                                        }
+                                    </td>
+                                    <td>@claim.SubmittedDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <a href="@Url.Action("Details", new { id = claim.Id })" class="btn btn-outline-primary btn-sm" title="View Details">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .empty-state-icon {
+        opacity: 0.5;
+    }
+</style>

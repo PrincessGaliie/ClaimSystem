@@ -1,0 +1,206 @@
+﻿@model List<ClaimSystem.Models.Claim>
+
+@{
+    ViewData["Title"] = "HR Dashboard";
+    var stats = ViewBag.DashboardStats;
+    var recentApproved = Model ?? new List<ClaimSystem.Models.Claim>();
+}
+
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-secondary text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">HR Dashboard</h2>
+                        <small class="text-white-50">Overview of approved claims and HR actions</small>
+                    </div>
+                    <div class="text-end">
+                        <a href="@Url.Action("Lecturers", "HR")" class="btn btn-outline-light btn-sm me-2">
+                            <i class="fas fa-users"></i> Manage Lecturers
+                        </a>
+                        <a href="@Url.Action("Reports", "HR")" class="btn btn-light btn-sm">
+                            <i class="fas fa-file-alt"></i> Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-1">Approved Claims</h6>
+                    <div class="h3">@(stats?.TotalApprovedClaims ?? 0)</div>
+                    <small class="text-muted">Claims awaiting processing or payment</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-1">Active Lecturers</h6>
+                    <div class="h3">@(stats?.TotalLecturers ?? 0)</div>
+                    <small class="text-muted">Lecturers in the system</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-1">Claims This Month</h6>
+                    <div class="h3">@(stats?.TotalClaimsThisMonth ?? 0)</div>
+                    <small class="text-muted">Claims submitted this month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-stats">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-1">Total Approved Amount</h6>
+                    <div class="h3">R @(String.Format("{0:N2}", stats?.TotalAmountPending ?? 0))</div>
+                    <small class="text-muted">Amount ready for payment</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Approved Claims -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Approved Claims</h5>
+                    <small class="text-muted">Most recent approvals</small>
+                </div>
+                <div class="card-body">
+                    @if (recentApproved.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Lecturer</th>
+                                        <th>Month</th>
+                                        <th class="text-end">Amount</th>
+                                        <th>Approved</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var claim in recentApproved)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@claim.ClaimReference</strong>
+                                                <div><small class="text-muted">@claim.Id</small></div>
+                                            </td>
+                                            <td>@(claim.Lecturer?.FullName ?? claim.Lecturer?.Email ?? "-")</td>
+                                            <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                            <td class="text-end">R @String.Format("{0:N2}", claim.TotalAmount)</td>
+                                            <td>@(claim.ApprovedDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                            <td class="text-end">
+                                                <div class="d-inline-block">
+                                                    <a href="@Url.Action("Details", "Claims", new { id = claim.Id })" class="btn btn-sm btn-outline-secondary me-1">
+                                                        <i class="fas fa-eye"></i> View
+                                                    </a>
+
+                                                    <form action="@Url.Action("ProcessPayment", "HR")" method="post" style="display:inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@claim.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success"
+                                                                onclick="return confirm('Process payment of R@(String.Format("{0:N2}", claim.TotalAmount)) to @(claim.Lecturer?.FullName ?? "lecturer")?')">
+                                                            <i class="fas fa-money-bill-wave"></i> Pay
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5>No approved claims found</h5>
+                            <p class="text-muted">There are no claims with status "Approved" at the moment.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Lecturers", "HR")" class="btn btn-outline-primary">
+                            <i class="fas fa-user-tie"></i> Manage Lecturers
+                        </a>
+                        <a href="@Url.Action("Index", "Claims")" class="btn btn-outline-secondary">
+                            <i class="fas fa-list"></i> View All Claims
+                        </a>
+                        <a href="@Url.Action("Reports", "HR")" class="btn btn-primary">
+                            <i class="fas fa-chart-pie"></i> Reports & Export
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Generate Monthly Report</h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="@Url.Action("GenerateMonthlyReport", "HR")" class="row g-2">
+                        <div class="col-6">
+                            <select name="month" class="form-select" required>
+                                @{
+                                    for (int m = 1; m <= 12; m++)
+                                    {
+                                        <option value="@m">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(m)</option>;
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select name="year" class="form-select" required>
+                                @{
+                                    var currentYear = DateTime.Now.Year;
+                                    for (int y = currentYear; y >= currentYear - 5; y--)
+                                    {
+                                        <option value="@y">@y</option>;
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="fas fa-file-csv"></i> Generate Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-stats .card-body { padding: 0.9rem 1rem; }
+    .bg-gradient-secondary { background: linear-gradient(87deg, #2dce89 0, #23a6d5 100%) !important; color: #fff; }
+    .card .table td, .card .table th { vertical-align: middle; }
+</style>

@@ -1,0 +1,129 @@
+﻿@{
+    ViewData["Title"] = "Report Results";
+    var reportData = ViewBag.ReportData;
+    var claims = ViewBag.Claims as List<ClaimSystem.Models.Claim>;
+    var csvContent = ViewBag.CsvContent as string;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-file-alt"></i> Monthly Claims Report</h2>
+            <p class="lead">Generated on: @reportData.GeneratedDate.ToString("dd MMMM yyyy HH:mm")</p>
+        </div>
+    </div>
+
+    <!-- Report Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h5>Total Claims</h5>
+                    <h3>@reportData.TotalClaims</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h5>Total Amount</h5>
+                    <h3>R @reportData.TotalAmount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h5>Approved</h5>
+                    <h3>@reportData.ApprovedClaims</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <h5>Paid</h5>
+                    <h3>@reportData.PaidClaims</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-download"></i> Download Report
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>The automated report has been generated successfully.</p>
+                    <a href="@Url.Action("DownloadReport", new { csvContent = csvContent, fileName = $"ClaimsReport_{reportData.Month.Replace(" ", "_")}.csv" })"
+                       class="btn btn-success">
+                        <i class="fas fa-file-csv"></i> Download CSV Report
+                    </a>
+                    <small class="text-muted d-block mt-2">Compatible with Excel and other spreadsheet applications</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claims Details -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Claim Details for @reportData.Month</h5>
+                </div>
+                <div class="card-body">
+                    @if (claims.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Lecturer</th>
+                                        <th>Department</th>
+                                        <th>Hours</th>
+                                        <th>Rate</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Submitted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var claim in claims)
+                                    {
+                                        <tr>
+                                            <td>@claim.ClaimReference</td>
+                                            <td>@claim.Lecturer.FullName</td>
+                                            <td>@claim.Lecturer.Department</td>
+                                            <td>@claim.HoursWorked</td>
+                                            <td>R @claim.HourlyRate</td>
+                                            <td>R @claim.TotalAmount</td>
+                                            <td>
+                                                <span class="badge bg-@(claim.Status == "Approved" || claim.Status == "Paid" ? "success" : "warning")">
+                                                    @claim.Status
+                                                </span>
+                                            </td>
+                                            <td>@claim.SubmittedDate.ToString("dd MMM yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No claims found for the selected period.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

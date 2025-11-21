@@ -1,0 +1,110 @@
+﻿@model ClaimSystem.Models.Claim
+@{
+    ViewData["Title"] = "Claim Details";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-file-alt"></i> Claim Details</h2>
+            <p class="lead">Review claim information before approval.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Claim Reference: @Model.ClaimReference</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Lecturer Information</h6>
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.Lecturer.FullName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Lecturer.Email</dd>
+
+                        <dt class="col-sm-4">Department:</dt>
+                        <dd class="col-sm-8">@Model.Lecturer.Department</dd>
+
+                        <dt class="col-sm-4">Hourly Rate:</dt>
+                        <dd class="col-sm-8">R @Model.Lecturer.HourlyRate</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <h6>Claim Details</h6>
+                    <dl class="row">
+                        <dt class="col-sm-4">Claim Month:</dt>
+                        <dd class="col-sm-8">@Model.ClaimMonth.ToString("MMMM yyyy")</dd>
+
+                        <dt class="col-sm-4">Hours Worked:</dt>
+                        <dd class="col-sm-8">@Model.HoursWorked</dd>
+
+                        <dt class="col-sm-4">Total Amount:</dt>
+                        <dd class="col-sm-8">R @Model.TotalAmount</dd>
+
+                        <dt class="col-sm-4">Submitted:</dt>
+                        <dd class="col-sm-8">@Model.SubmittedDate.ToString("dd MMM yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-warning">@Model.Status</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.WorkDescription))
+            {
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Work Description</h6>
+                        <div class="border rounded p-3 bg-light">
+                            @Model.WorkDescription
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.DocumentPaths))
+            {
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Supporting Documents</h6>
+                        <a href="@Model.DocumentPaths" class="btn btn-outline-primary" target="_blank">
+                            <i class="fas fa-download"></i> Download Document
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Automation: Show validation results -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h6>Automated Validation</h6>
+                    @if (Model.CanAutoApprove())
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-robot"></i>
+                            <strong>Auto-approval Eligible:</strong> This claim meets the criteria for automatic approval (less than or equal to R5000 and 80 hours).
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-user-check"></i>
+                            <strong>Manual Review Required:</strong> This claim requires manual approval.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Pending Claims
+            </a>
+        </div>
+    </div>
+</div>

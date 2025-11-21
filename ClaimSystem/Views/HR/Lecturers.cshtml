@@ -1,0 +1,72 @@
+﻿@model IEnumerable<ClaimSystem.Models.Lecturer>
+@{
+    ViewData["Title"] = "Manage Lecturers";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-users"></i> Manage Lecturers</h2>
+            <p class="lead">View and manage lecturer profiles.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No lecturers found in the system.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Lecturer ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Hourly Rate</th>
+                                <th>Status</th>
+                                <th>Total Claims</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var lecturer in Model)
+                            {
+                                <tr>
+                                    <td>@lecturer.LecturerId</td>
+                                    <td>@lecturer.FullName</td>
+                                    <td>@lecturer.Email</td>
+                                    <td>@lecturer.Department</td>
+                                    <td>R @lecturer.HourlyRate</td>
+                                    <td>
+                                        @if (lecturer.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>@lecturer.Claims.Count</td>
+                                    <td>
+                                        <a href="@Url.Action("LecturerDetails", new { id = lecturer.Id })"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

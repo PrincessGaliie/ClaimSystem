@@ -1,0 +1,145 @@
+﻿@{
+    ViewData["Title"] = "Contract Monthly Claim System";
+}
+
+<div class="container-fluid px-0">
+    <!-- Hero Section -->
+    <section class="bg-primary text-white py-5">
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-4">Contract Monthly Claim System</h1>
+                    <p class="lead mb-5">Streamline your monthly claim submissions with our automated system. Fast, secure, and easy to use.</p>
+
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                            <a href="@Url.Action("Login", "Account")" class="btn btn-light btn-lg px-4 gap-3">
+                                <i class="fas fa-sign-in-alt"></i> Login to System
+                            </a>
+                            <a href="#features" class="btn btn-outline-light btn-lg px-4">
+                                <i class="fas fa-info-circle"></i> Learn More
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                            <a href="@Url.Action("Dashboard")" class="btn btn-light btn-lg px-4 gap-3">
+                                <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                            </a>
+                            <a href="@Url.Action("Create", "Claims")" class="btn btn-outline-light btn-lg px-4">
+                                <i class="fas fa-plus-circle"></i> Submit Claim
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center mb-5">
+                    <h2 class="display-5 mb-3">How It Works</h2>
+                    <p class="lead">Simple three-step process for claim management</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4 text-center">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3 p-3">
+                        <i class="fas fa-edit fa-2x"></i>
+                    </div>
+                    <h4>1. Submit Claim</h4>
+                    <p class="text-muted">Lecturers easily submit monthly claims with auto-calculation and file upload</p>
+                </div>
+
+                <div class="col-md-4 text-center">
+                    <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3 p-3">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <h4>2. Get Approval</h4>
+                    <p class="text-muted">Coordinators and managers review and approve claims with automated workflows</p>
+                </div>
+
+                <div class="col-md-4 text-center">
+                    <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3 p-3">
+                        <i class="fas fa-money-bill-wave fa-2x"></i>
+                    </div>
+                    <h4>3. Receive Payment</h4>
+                    <p class="text-muted">HR processes payments and generates automated reports</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h3 class="mb-5">Trusted by Academic Professionals</h3>
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="h2 text-primary fw-bold">50+</div>
+                            <div class="text-muted">Active Lecturers</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h2 text-success fw-bold">500+</div>
+                            <div class="text-muted">Claims Processed</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h2 text-info fw-bold">R 2M+</div>
+                            <div class="text-muted">Total Payments</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h2 text-warning fw-bold">99%</div>
+                            <div class="text-muted">Satisfaction Rate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5 bg-dark text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h3 class="mb-3">Ready to Get Started?</h3>
+                    <p class="lead mb-4">Join hundreds of lecturers who trust our system for their monthly claims</p>
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-lg">
+                            <i class="fas fa-rocket"></i> Start Now
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Create", "Claims")" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus-circle"></i> Submit New Claim
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>

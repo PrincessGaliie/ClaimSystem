@@ -1,0 +1,124 @@
+﻿@model IEnumerable<ClaimSystem.Models.Claim>
+@{
+    ViewData["Title"] = "HR Dashboard";
+    var stats = ViewBag.DashboardStats;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-tachometer-alt"></i> HR Dashboard</h2>
+            <p class="lead">Manage payments and generate reports.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Dashboard Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Approved Claims</h5>
+                    <h3>@stats.TotalApprovedClaims</h3>
+                    <p class="card-text">Ready for payment</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Active Lecturers</h5>
+                    <h3>@stats.TotalLecturers</h3>
+                    <p class="card-text">In system</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">This Month</h5>
+                    <h3>@stats.TotalClaimsThisMonth</h3>
+                    <p class="card-text">Claims submitted</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Amount</h5>
+                    <h3>R @stats.TotalAmountPending</h3>
+                    <p class="card-text">To be paid</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Approved Claims -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-check-circle"></i> Recent Approved Claims Ready for Payment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No approved claims ready for payment.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Lecturer</th>
+                                        <th>Month</th>
+                                        <th>Amount</th>
+                                        <th>Approved By</th>
+                                        <th>Approved Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var claim in Model)
+                                    {
+                                        <tr>
+                                            <td>@claim.ClaimReference</td>
+                                            <td>@claim.Lecturer.FullName</td>
+                                            <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                            <td>R @claim.TotalAmount</td>
+                                            <td>@claim.ApprovedBy</td>
+                                            <td>@claim.ApprovedDate?.ToString("dd MMM yyyy")</td>
+                                            <td>
+                                                <form asp-action="ProcessPayment" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@claim.Id" />
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-success btn-sm"
+                                                            onclick="return confirm('Process payment of R@(claim.TotalAmount) to @claim.Lecturer.FullName?')">
+                                                        <i class="fas fa-money-bill-wave"></i> Process Payment
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

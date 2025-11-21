@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Debug Claims";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-bug"></i> Debug Claims Data</h2>
+            <p class="text-muted">This page helps diagnose why claims might not be showing</p>
+        </div>
+    </div>
+    
+    <!-- User Information -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">User Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Logged in Email:</th>
+                            <td>@ViewBag.LecturerEmail</td>
+                        </tr>
+                        <tr>
+                            <th>Lecturer ID:</th>
+                            <td>@ViewBag.LecturerId</td>
+                        </tr>
+                        <tr>
+                            <th>Lecturer Name:</th>
+                            <td>@ViewBag.LecturerName</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-info">
+                        <h6>What this means:</h6>
+                        <p class="mb-0">The system is looking for claims where the lecturer email matches your login email. If lecturer ID is null, your account might not be linked to a lecturer record.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claims Data -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Claims Data</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert @(ViewBag.ClaimsCount > 0 ? "alert-success" : "alert-warning")">
+                <i class="fas fa-database"></i> 
+                <strong>@ViewBag.ClaimsCount claims found</strong> for your account.
+            </div>
+
+            @if (ViewBag.Claims != null && ViewBag.ClaimsCount > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Reference</th>
+                                <th>Month</th>
+                                <th>Lecturer Email</th>
+                                <th>Hours</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in ViewBag.Claims)
+                            {
+                                <tr>
+                                    <td>@claim.Id</td>
+                                    <td><strong>@claim.ClaimReference</strong></td>
+                                    <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                    <td>@claim.Lecturer.Email</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>R @claim.TotalAmount</td>
+                                    <td>
+                                        <span class="badge bg-@(claim.Status == "Submitted" ? "warning" : "success")">
+                                            @claim.Status
+                                        </span>
+                                    </td>
+                                    <td>@claim.SubmittedDate.ToString("dd MMM yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4>No Claims Found</h4>
+                    <p class="text-muted">No claims were found linked to your account. This could be because:</p>
+                    <ul class="text-start">
+                        <li>You haven't submitted any claims yet</li>
+                        <li>Your lecturer account isn't properly linked</li>
+                        <li>There's a database connection issue</li>
+                    </ul>
+                    <a href="@Url.Action("Create")" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus-circle"></i> Submit Your First Claim
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mt-4">
+        <div class="card-body text-center">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to My Claims
+            </a>
+            <a href="@Url.Action("Create")" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Submit New Claim
+            </a>
+        </div>
+    </div>
+</div>

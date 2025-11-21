@@ -1,0 +1,121 @@
+﻿@model ClaimSystem.Models.Lecturer
+@{
+    ViewData["Title"] = "Lecturer Details";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-user-tie"></i> Lecturer Details</h2>
+            <p class="lead">@Model.FullName</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Lecturer ID:</dt>
+                        <dd class="col-sm-8">@Model.LecturerId</dd>
+
+                        <dt class="col-sm-4">Full Name:</dt>
+                        <dd class="col-sm-8">@Model.FullName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@(Model.PhoneNumber ?? "Not provided")</dd>
+
+                        <dt class="col-sm-4">Department:</dt>
+                        <dd class="col-sm-8">@Model.Department</dd>
+
+                        <dt class="col-sm-4">Hourly Rate:</dt>
+                        <dd class="col-sm-8">R @Model.HourlyRate</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Date Created:</dt>
+                        <dd class="col-sm-8">@Model.DateCreated.ToString("dd MMM yyyy")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Claims Summary</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-6">Total Claims:</dt>
+                        <dd class="col-sm-6">@Model.Claims.Count</dd>
+
+                        <dt class="col-sm-6">Approved Claims:</dt>
+                        <dd class="col-sm-6">@Model.Claims.Count(c => c.Status == "Approved" || c.Status == "Paid")</dd>
+
+                        <dt class="col-sm-6">Pending Claims:</dt>
+                        <dd class="col-sm-6">@Model.Claims.Count(c => c.Status == "Submitted")</dd>
+
+                        <dt class="col-sm-6">Total Amount Claimed:</dt>
+                        <dd class="col-sm-6">R @Model.Claims.Sum(c => c.TotalAmount)</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Recent Claims -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Claims</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Claims.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var claim in Model.Claims.OrderByDescending(c => c.SubmittedDate).Take(5))
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@claim.ClaimReference</h6>
+                                        <small>@claim.SubmittedDate.ToString("dd MMM")</small>
+                                    </div>
+                                    <p class="mb-1">@claim.ClaimMonth.ToString("MMM yyyy") - R @claim.TotalAmount</p>
+                                    <small class="text-@(claim.Status == "Approved" || claim.Status == "Paid" ? "success" : "warning")">
+                                        @claim.Status
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No claims submitted yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("Lecturers")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Lecturers
+            </a>
+        </div>
+    </div>
+</div>

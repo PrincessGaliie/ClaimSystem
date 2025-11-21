@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2>Welcome to Claim System</h2>
+            <p>Select an option from the navigation menu to get started.</p>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Access</h5>
+                    <a href="@Url.Action("Index", "Claims")" class="btn btn-primary">View Claims</a>
+                    <a href="@Url.Action("Create", "Claims")" class="btn btn-success">Submit New Claim</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
